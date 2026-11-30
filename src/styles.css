@@ -2093,3 +2093,26 @@ td b {
     min-height: 190px;
   }
 }
+
+/* ---------- Checador 2027 (simulación) ---------- */
+.ck-field{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted);margin:4px 0 12px}
+.ck-field select,.ck-pin input{padding:10px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;color:var(--text);background:var(--surface)}
+.camera-preview{position:relative;overflow:hidden}
+.ck-scan{position:absolute;left:8%;right:8%;height:3px;background:var(--primary);box-shadow:0 0 14px var(--primary);animation:ck-sweep 1.6s ease-in-out infinite alternate}
+@keyframes ck-sweep{from{top:12%}to{top:88%}}
+.ck-challenge{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(16,27,50,.85);color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap}
+.camera-preview.ck-ok .camera-frame{border-color:var(--success)}
+.camera-preview.ck-fail .camera-frame{border-color:var(--danger)}
+.ck-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;font-size:14px}
+.ck-status span{color:var(--muted);font-size:13px}
+.ck-s-ok{color:var(--success)}.ck-s-fail{color:var(--danger)}
+.ck-alt{margin:14px 0 4px}
+.link-btn{background:none;border:0;color:var(--primary);font:inherit;font-weight:600;cursor:pointer;padding:0;display:inline-flex;gap:6px;align-items:center}
+.ck-pin{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.ck-pin input{width:110px;text-align:center;letter-spacing:4px}
+.ck-years{margin-bottom:12px}
+.progress i.ck-warn{background:var(--warning)}
+.ck-log{display:grid;gap:10px}
+.ck-row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center}
+.ck-row img,.ck-noimg{width:52px;height:40px;object-fit:cover;border-radius:8px;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary)}
+.ck-row b{display:block;font-size:14px}.ck-row small{color:var(--muted);font-size:12px}
+.ck-bad{color:var(--danger);background:var(--danger-soft);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
