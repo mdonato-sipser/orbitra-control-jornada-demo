@@ -6,8 +6,9 @@ import {
   Camera, Check, CheckCircle2, ChevronLeft, ChevronRight, CircleAlert,
   ClipboardCheck, Clock3, Download, FileClock, FileText, LayoutDashboard,
   ListChecks, LogOut, Menu, Search, Settings, ShieldCheck, Users, X,
-  UserCheck, Fingerprint, RefreshCw, CalendarRange, Eye, LockKeyhole
+  UserCheck, Fingerprint, ScanFace, RefreshCw, CalendarRange, Eye, LockKeyhole
 } from 'lucide-react'
+import Checador from './Checador.jsx'
 import './styles.css'
 
 /* =========================================================
@@ -94,6 +95,7 @@ const roleConfig = {
     area: 'Operaciones',
     tabs: [
       ['Mi jornada', Clock3],
+      ['Checador', ScanFace],
       ['Mi historial', CalendarDays],
       ['Mis incidencias', ClipboardCheck],
       ['Mi expediente', FileClock]
@@ -117,6 +119,7 @@ const roleConfig = {
       ['Equipo', Users],
       ['Incidencias', ClipboardCheck],
       ['Reportes', CalendarRange],
+      ['Checador', ScanFace],
       ['Biometría', Fingerprint],
       ['Configuración', Settings]
     ]
@@ -127,10 +130,12 @@ const roleConfig = {
     tabs: [
       ['Panel', LayoutDashboard],
       ['Mi jornada', Clock3],
+      ['Checador', ScanFace],
       ['Mi historial', CalendarDays],
       ['Equipo', Users],
       ['Incidencias', ClipboardCheck],
       ['Reportes', CalendarRange],
+      ['Checador', ScanFace],
       ['Biometría', Fingerprint],
       ['Configuración', Settings]
     ]
@@ -334,6 +339,7 @@ function App() {
   const [cameraActive, setCameraActive] = useState(false)
   const [cameraError, setCameraError] = useState('')
   const [biometricStatus, setBiometricStatus] = useState('Sin iniciar')
+  const [validations, setValidations] = useState([])
   const videoRef = useRef(null)
   const streamRef = useRef(null)
 
@@ -684,6 +690,43 @@ function App() {
     showNotice('Demostración completada. No se realizó reconocimiento facial real.')
   }
 
+  function nextLabelFor(pid) {
+    const c = getRecord(pid, todayKey).events.length
+    return c >= 4 ? null : eventLabels[c]
+  }
+
+  function weeklyMinutes(pid) {
+    const dow = (new Date().getDay() + 6) % 7
+    let total = 0
+    for (let i = 0; i <= dow; i++) total += getWorkedMinutes(records[`${pid}_${dateKeyOffset(-i)}`])
+    return total
+  }
+
+  function registerFromChecador({ personId: pid, method, score, ok, snap }) {
+    const person = demoPeople.find(p => p.id === pid)
+    const key = `${pid}_${todayKey}`
+    const count = getRecord(pid, todayKey).events.length
+    const time = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
+
+    if (!ok) {
+      setValidations(prev => [{ name: person.name, method, score, ok: false, snap, time }, ...prev])
+      addAudit(`${person.name}: intento facial rechazado (simulado)`)
+      showNotice('Validación rechazada. No se registró el movimiento.')
+      return
+    }
+    if (count >= 4) return
+
+    const event = { label: eventLabels[count], at: new Date().toISOString(), method, score }
+    setRecords(prev => {
+      const rec = prev[key] || { personId: pid, date: todayKey, events: [] }
+      if (rec.events.length >= 4) return prev
+      return { ...prev, [key]: { ...rec, events: [...rec.events, event], source: method } }
+    })
+    setValidations(prev => [{ name: person.name, label: event.label, method, score, ok: true, snap, time }, ...prev])
+    addAudit(`${person.name}: ${event.label} (${method}${score ? `, ${score}%` : ''})`)
+    showNotice(`${event.label} registrada para ${person.name}.`)
+  }
+
   function changeRole(value) {
     stopCamera()
     setRole(value)
@@ -944,6 +987,17 @@ function App() {
             />
           )}
 
+          {page === 'Checador' && (
+            <Checador
+              people={role === 'Colaborador' ? [activePerson] : demoPeople}
+              nextLabelFor={nextLabelFor}
+              weekMinutes={weeklyMinutes}
+              validations={validations}
+              onResult={registerFromChecador}
+              formatDuration={formatDuration}
+            />
+          )}
+
           {page === 'Biometría' && (
             <BiometricView
               cameraActive={cameraActive}
@@ -1086,6 +1140,7 @@ function pageDescription(page, role) {
     Equipo: 'Supervisa el estado de jornada de las personas de tu equipo.',
     Incidencias: 'Autoriza, valida y da seguimiento a solicitudes de corrección.',
     Reportes: 'Consulta y exporta información de asistencia y tiempo trabajado.',
+    Checador: 'Simula el registro de jornada con validación facial y consulta el tope semanal 2027.',
     Biometría: 'Consulta la arquitectura demostrativa de validación biométrica.',
     Configuración: 'Administra horarios de referencia y catálogos del prototipo.'
   }
